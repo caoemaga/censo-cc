@@ -220,6 +220,92 @@
   }
   .toast.show { opacity: 1; }
 
+  /* ── FILTER BAR ── */
+  .filter-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; flex-shrink: 0; }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-chip {
+    flex-shrink: 0; border: 1.5px solid var(--border); border-radius: 20px;
+    padding: 6px 12px; font-size: 12px; font-weight: 600; color: var(--muted);
+    background: var(--white); cursor: pointer; white-space: nowrap; transition: all 0.15s;
+  }
+  .filter-chip.active { border-color: var(--teal); color: var(--teal); background: #F0FAF9; }
+  .filter-chip.seg-a.active { border-color: var(--seg-a); color: var(--seg-a); background: #FFF5F5; }
+  .filter-chip.seg-b.active { border-color: var(--seg-b); color: var(--seg-b); background: #FFF8F5; }
+  .filter-chip.seg-c.active { border-color: var(--seg-c); color: var(--seg-c); background: #F0FBF7; }
+  .filter-chip.seg-d.active { border-color: var(--seg-d); color: var(--seg-d); background: #FFFBF0; }
+  .filter-selects { display: flex; gap: 8px; }
+  .filter-select {
+    flex: 1; border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 9px 12px; font-size: 13px; color: var(--text); background: var(--white);
+    outline: none; -webkit-appearance: none; cursor: pointer;
+  }
+  .filter-select:focus { border-color: var(--teal); }
+  .filter-count { font-size: 11px; color: var(--muted); text-align: right; }
+
+  /* ── DELETE BUTTON ── */
+  .btn-delete {
+    background: none; border: none; color: #CDD5E0; font-size: 18px;
+    cursor: pointer; padding: 4px 6px; flex-shrink: 0; line-height: 1;
+  }
+  .btn-delete:active { color: var(--seg-a); }
+
+  /* ── CONTEXT MENU ── */
+  .ctx-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    z-index: 200; align-items: flex-end; justify-content: center;
+  }
+  .ctx-overlay.open { display: flex; }
+  .ctx-sheet {
+    background: var(--white); border-radius: 20px 20px 0 0;
+    padding: 8px 0 calc(16px + env(safe-area-inset-bottom, 0px));
+    width: 100%; max-width: 480px;
+  }
+  .ctx-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 12px auto 8px; }
+  .ctx-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; padding: 8px 20px 4px; }
+  .ctx-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 20px; font-size: 15px; font-weight: 500; color: var(--text);
+    cursor: pointer; transition: background 0.1s;
+  }
+  .ctx-item:active { background: var(--light); }
+  .ctx-item .ctx-icon { font-size: 20px; width: 28px; text-align: center; }
+  .ctx-item.danger { color: var(--seg-a); }
+  .ctx-divider { height: 1px; background: var(--light); margin: 4px 0; }
+
+  /* ── STAR on card ── */
+  .client-star { font-size: 16px; flex-shrink: 0; }
+  .btn-ctx {
+    background: none; border: none; color: var(--muted); font-size: 20px;
+    cursor: pointer; padding: 4px 6px; flex-shrink: 0; line-height: 1;
+    letter-spacing: 1px;
+  }
+  .btn-ctx:active { color: var(--text); }
+
+  /* ── GUIDE SCREEN ── */
+  #screen-guide .body { flex: 1; overflow-y: auto; padding: 12px 12px 24px; }
+  .guide-group { margin-bottom: 4px; }
+  .guide-group-label {
+    font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 1px; padding: 14px 4px 6px; display: flex; align-items: center; gap: 8px;
+  }
+  .guide-group-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .guide-card {
+    background: var(--white); border-radius: 12px; margin-bottom: 7px;
+    border: 1.5px solid var(--border); overflow: hidden; display: flex;
+  }
+  .guide-accent { width: 4px; flex-shrink: 0; }
+  .guide-body { flex: 1; padding: 11px 14px; min-width: 0; }
+  .guide-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .guide-num {
+    width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 10px; font-weight: 800; color: var(--white); flex-shrink: 0;
+  }
+  .guide-title { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.3; flex: 1; }
+  .guide-sub { font-size: 11px; color: var(--muted); line-height: 1.4; }
+  .guide-tags { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+  .guide-seg-filter { display: flex; gap: 8px; overflow-x: auto; padding: 12px 12px 0; flex-shrink: 0; }
+  .guide-seg-filter::-webkit-scrollbar { display: none; }
+
   /* Scrollbar */
   ::-webkit-scrollbar { width: 0; }
 </style>
@@ -229,10 +315,11 @@
 <!-- ══════════════════ HOME ══════════════════ -->
 <div id="screen-home" class="screen active">
   <div class="hdr">
-    <div>
+    <div style="flex:1">
       <div class="hdr-title">Censo Combo Conecte</div>
-      <div class="hdr-sub">Briefing de campo · Birigui Jul 2026</div>
+      <div class="hdr-sub">Briefing de campo</div>
     </div>
+    <button class="hdr-action" style="background:rgba(255,255,255,0.12);margin-right:6px" onclick="showScreen('screen-guide')">📋 Guia</button>
     <button class="hdr-action" onclick="openExport()">Ver dados</button>
   </div>
   <div class="body">
@@ -245,6 +332,24 @@
         <div class="stat-pill"><div class="n" id="stat-pct">0%</div><div class="l">completo</div></div>
       </div>
     </div>
+
+    <div class="section-label">Filtros</div>
+    <div class="filter-bar">
+      <div class="filter-chip active" data-seg="" onclick="setSeg(this,'')">Todos</div>
+      <div class="filter-chip seg-a" data-seg="A" onclick="setSeg(this,'A')">A · Inad. Online</div>
+      <div class="filter-chip seg-b" data-seg="B" onclick="setSeg(this,'B')">B · Inad. Offline</div>
+      <div class="filter-chip seg-c" data-seg="C" onclick="setSeg(this,'C')">C · Adim. Online</div>
+      <div class="filter-chip seg-d" data-seg="D" onclick="setSeg(this,'D')">D · Adim. Offline</div>
+    </div>
+    <div class="filter-selects">
+      <select class="filter-select" id="filter-integrador" onchange="applyFilters()">
+        <option value="">Todos integradores</option>
+      </select>
+      <select class="filter-select" id="filter-city" onchange="applyFilters()">
+        <option value="">Todas cidades</option>
+      </select>
+    </div>
+    <div class="filter-count" id="filter-count"></div>
 
     <div class="section-label">Visitas</div>
     <div id="client-list"></div>
@@ -329,6 +434,42 @@
   </div>
 </div>
 
+<!-- ══════════════════ GUIDE ══════════════════ -->
+<div id="screen-guide" class="screen">
+  <div class="hdr">
+    <button class="hdr-back" onclick="showScreen('screen-home')">‹</button>
+    <div style="flex:1">
+      <div class="hdr-title">Guia de Badges</div>
+      <div class="hdr-sub">30 informações · toque para expandir</div>
+    </div>
+  </div>
+  <div class="guide-seg-filter">
+    <div class="filter-chip active" onclick="setGuideSeg(this,'')" data-seg="">Todos</div>
+    <div class="filter-chip seg-a" onclick="setGuideSeg(this,'A')" data-seg="A">A · Inad. Online</div>
+    <div class="filter-chip seg-b" onclick="setGuideSeg(this,'B')" data-seg="B">B · Inad. Offline</div>
+    <div class="filter-chip seg-c" onclick="setGuideSeg(this,'C')" data-seg="C">C · Adim. Online</div>
+    <div class="filter-chip seg-d" onclick="setGuideSeg(this,'D')" data-seg="D">D · Adim. Offline</div>
+  </div>
+  <div class="body" id="guide-body"></div>
+</div>
+
+<!-- ══════════════════ CONTEXT MENU ══════════════════ -->
+<div class="ctx-overlay" id="ctx-menu" onclick="closeCtx(event)">
+  <div class="ctx-sheet" onclick="e=>e.stopPropagation()">
+    <div class="ctx-handle"></div>
+    <div class="ctx-title" id="ctx-client-name">Visita</div>
+    <div class="ctx-item" onclick="ctxStar()">
+      <span class="ctx-icon" id="ctx-star-icon">⭐</span>
+      <span id="ctx-star-label">Destacar visita</span>
+    </div>
+    <div class="ctx-divider"></div>
+    <div class="ctx-item danger" onclick="ctxDelete()">
+      <span class="ctx-icon">🗑</span>
+      <span>Apagar visita</span>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -398,12 +539,43 @@ function renderHome() {
   const list = document.getElementById('client-list');
   const clients = state.clients;
 
-  // Stats
-  const totalBadges = clients.reduce((s,c) => s + Object.keys(c.badges).length, 0);
+  // Stats (always total)
+  const totalBadges = clients.reduce((s,c) => s + Object.values(c.badges).filter(b=>b.checked).length, 0);
   const maxBadges = clients.length * 30;
   document.getElementById('stat-clients').textContent = clients.length;
   document.getElementById('stat-done').textContent = totalBadges;
   document.getElementById('stat-pct').textContent = maxBadges > 0 ? Math.round(totalBadges/maxBadges*100)+'%' : '0%';
+
+  // Populate dropdowns (preserve selected)
+  const selInt = document.getElementById('filter-integrador');
+  const selCity = document.getElementById('filter-city');
+  if (selInt && selCity) {
+    const curInt = selInt.value, curCity = selCity.value;
+    const integradores = [...new Set(clients.map(c=>c.integrador).filter(Boolean))].sort();
+    const cities = [...new Set(clients.map(c=>c.city).filter(Boolean))].sort();
+    selInt.innerHTML = '<option value="">Todos integradores</option>' + integradores.map(i=>`<option value="${i}">${i}</option>`).join('');
+    selCity.innerHTML = '<option value="">Todas cidades</option>' + cities.map(c=>`<option value="${c}">${c}</option>`).join('');
+    if (curInt) selInt.value = curInt;
+    if (curCity) selCity.value = curCity;
+  }
+
+  // Get active filters
+  const activeSeg = (document.querySelector('.filter-chip.active')||{}).dataset?.seg || '';
+  const activeInt = selInt ? selInt.value : '';
+  const activeCity = selCity ? selCity.value : '';
+  const filtered = clients.filter(c => {
+    if (activeSeg && c.seg !== activeSeg) return false;
+    if (activeInt && c.integrador !== activeInt) return false;
+    if (activeCity && c.city !== activeCity) return false;
+    return true;
+  });
+
+  const countEl = document.getElementById('filter-count');
+  if (countEl) {
+    countEl.textContent = filtered.length < clients.length
+      ? `${filtered.length} de ${clients.length} visitas`
+      : clients.length > 0 ? `${clients.length} visita${clients.length>1?'s':''}` : '';
+  }
 
   if (clients.length === 0) {
     list.innerHTML = `<div style="text-align:center;padding:32px 16px;color:var(--muted);font-size:14px;">
@@ -412,17 +584,25 @@ function renderHome() {
     return;
   }
 
-  list.innerHTML = clients.map(c => {
-    const done = Object.keys(c.badges).length;
+  if (filtered.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:24px 16px;color:var(--muted);font-size:14px;">
+      Nenhuma visita com esses filtros.
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(c => {
+    const done = Object.values(c.badges).filter(b=>b.checked).length;
     const pct = done / 30;
     const r = 17; const circ = 2 * Math.PI * r;
     const dash = pct * circ;
     const segColor = SEG_COLORS[c.seg] || '#999';
+    const star = c.starred ? '⭐' : '';
     return `
     <div class="client-card" onclick="openClient('${c.id}')">
       <div class="client-seg" style="background:${segColor}">${c.seg}</div>
       <div class="client-info">
-        <div class="client-name">${c.name}</div>
+        <div class="client-name">${star ? star + ' ' : ''}${c.name}</div>
         <div class="client-meta">${c.clientId ? c.clientId + ' · ' : ''}${c.city}${c.integrador ? ' · ' + c.integrador : ''}</div>
       </div>
       <div class="client-progress">
@@ -434,10 +614,176 @@ function renderHome() {
           <text x="20" y="24" text-anchor="middle" font-size="9" font-weight="700" fill="#0D9E8E">${done}</text>
         </svg>
       </div>
-      <span class="chevron">›</span>
+      <button class="btn-ctx" onclick="openCtx(event,'${c.id}')">⋮</button>
     </div>`;
   }).join('');
 }
+
+// ══════════════════════════════════════════════════════════════
+// GUIDE SCREEN
+// ══════════════════════════════════════════════════════════════
+const GROUPS = [
+  'Sistema Físico',
+  'Instalação & Onboarding',
+  'Consciência Contratual',
+  'Pós-Desligamento & Bypass',
+  'Resolução & Satisfação',
+];
+
+const GROUP_ICONS = {
+  'Sistema Físico': '⚡',
+  'Instalação & Onboarding': '🔧',
+  'Consciência Contratual': '📋',
+  'Pós-Desligamento & Bypass': '🔌',
+  'Resolução & Satisfação': '⭐',
+};
+
+let guideSeg = '';
+
+function setGuideSeg(el, seg) {
+  document.querySelectorAll('#screen-guide .filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  guideSeg = seg;
+  renderGuide();
+}
+
+function renderGuide() {
+  const body = document.getElementById('guide-body');
+  const filtered = BADGES.filter(b => {
+    if (!guideSeg) return true;
+    return b.seg === 'TODOS' || b.seg.includes(guideSeg);
+  });
+
+  let html = '';
+  let lastGroup = null;
+
+  filtered.forEach(b => {
+    if (b.group !== lastGroup) {
+      if (lastGroup !== null) html += '</div>'; // close previous group
+      html += `<div class="guide-group">
+        <div class="guide-group-label">${GROUP_ICONS[b.group] || ''} ${b.group}</div>`;
+      lastGroup = b.group;
+    }
+
+    const bColor = b.seg === 'TODOS' ? '#0D9E8E' : SEG_COLORS[b.seg[0]] || '#999';
+    const segLabel = b.seg === 'TODOS' ? 'Todos os segmentos' : 'Seg ' + b.seg.split('').join(' · ');
+    const critTag = b.crit ? `<span class="tag tag-crit">★ crítico</span>` : '';
+    const segTag = `<span class="tag" style="background:${bColor}">${segLabel}</span>`;
+
+    html += `
+    <div class="guide-card">
+      <div class="guide-accent" style="background:${bColor}"></div>
+      <div class="guide-body">
+        <div class="guide-header">
+          <div class="guide-num" style="background:${bColor}">${String(b.id).padStart(2,'0')}</div>
+          <div class="guide-title">${b.title}</div>
+        </div>
+        <div class="guide-sub">${b.sub}</div>
+        <div class="guide-tags">${segTag}${critTag}</div>
+      </div>
+    </div>`;
+  });
+
+  if (lastGroup !== null) html += '</div>'; // close last group
+
+  if (filtered.length === 0) {
+    html = `<div style="text-align:center;padding:40px 16px;color:var(--muted);font-size:14px;">
+      Nenhum badge para esse segmento.
+    </div>`;
+  }
+
+  body.innerHTML = html;
+}
+
+// ══════════════════════════════════════════════════════════════
+// FILTERS & CONTEXT MENU
+// ══════════════════════════════════════════════════════════════
+function setSeg(el, seg) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderHome();
+}
+
+function applyFilters() {
+  renderHome();
+}
+
+let ctxClientId = null;
+
+function openCtx(e, id) {
+  e.stopPropagation();
+  ctxClientId = id;
+  const c = getClient(id);
+  document.getElementById('ctx-client-name').textContent = c.name;
+  const starIcon = document.getElementById('ctx-star-icon');
+  const starLabel = document.getElementById('ctx-star-label');
+  if (c.starred) {
+    starIcon.textContent = '✨';
+    starLabel.textContent = 'Remover destaque';
+  } else {
+    starIcon.textContent = '⭐';
+    starLabel.textContent = 'Destacar visita';
+  }
+  document.getElementById('ctx-menu').classList.add('open');
+}
+
+function closeCtx(e) {
+  if (!e || e.target === document.getElementById('ctx-menu')) {
+    document.getElementById('ctx-menu').classList.remove('open');
+    ctxClientId = null;
+    // Restore original sheet HTML
+    document.querySelector('.ctx-sheet').innerHTML = `
+      <div class="ctx-handle"></div>
+      <div class="ctx-title" id="ctx-client-name">Visita</div>
+      <div class="ctx-item" onclick="ctxStar()">
+        <span class="ctx-icon" id="ctx-star-icon">⭐</span>
+        <span id="ctx-star-label">Destacar visita</span>
+      </div>
+      <div class="ctx-divider"></div>
+      <div class="ctx-item danger" onclick="ctxDelete()">
+        <span class="ctx-icon">🗑</span>
+        <span>Apagar visita</span>
+      </div>`;
+  }
+}
+
+function ctxStar() {
+  if (!ctxClientId) return;
+  const c = getClient(ctxClientId);
+  c.starred = !c.starred;
+  save();
+  closeCtx();
+  renderHome();
+  showToast(c.starred ? '⭐ Visita destacada!' : 'Destaque removido');
+}
+
+function ctxDelete() {
+  if (!ctxClientId) return;
+  const c = getClient(ctxClientId);
+  // Show inline confirm inside the sheet instead of native confirm()
+  const sheet = document.querySelector('.ctx-sheet');
+  sheet.innerHTML = `
+    <div class="ctx-handle"></div>
+    <div style="padding:16px 20px 8px;font-size:15px;font-weight:700;color:var(--text)">Apagar visita?</div>
+    <div style="padding:0 20px 16px;font-size:13px;color:var(--muted)">Os dados de <strong>${c.name}</strong> serão perdidos permanentemente.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px))">
+      <button onclick="closeCtx()" style="padding:13px;border-radius:12px;border:1.5px solid var(--border);background:var(--light);font-size:14px;font-weight:600;color:var(--muted);cursor:pointer">Cancelar</button>
+      <button onclick="confirmDelete()" style="padding:13px;border-radius:12px;border:none;background:var(--seg-a);font-size:14px;font-weight:700;color:white;cursor:pointer">Apagar</button>
+    </div>`;
+}
+
+function confirmDelete() {
+  if (!ctxClientId) return;
+  state.clients = state.clients.filter(x => x.id !== ctxClientId);
+  save();
+  document.getElementById('ctx-menu').classList.remove('open');
+  ctxClientId = null;
+  renderHome();
+  showToast('Visita apagada');
+}
+
+// keep old deleteClient stub for safety
+function deleteClient(e, id) { e.stopPropagation(); openCtx(e, id); }
 
 // ══════════════════════════════════════════════════════════════
 // NEW CLIENT
@@ -579,6 +925,30 @@ function saveNote(id, val) {
   const c = getClient(currentClientId);
   if (!c.badges[id]) c.badges[id] = {};
   c.badges[id].note = val;
+  // Auto-check when note has content; auto-uncheck only if note cleared AND not manually checked
+  if (val.trim().length > 0 && !c.badges[id].checked) {
+    c.badges[id].checked = true;
+    // Update DOM
+    const card = document.getElementById('badge-'+id);
+    if (card) {
+      card.querySelector('.badge-check').classList.add('done');
+      card.classList.add('checked');
+      updateSaveBar(c);
+      updateHomeStats();
+    }
+  } else if (val.trim().length === 0 && c.badges[id]._autoChecked) {
+    c.badges[id].checked = false;
+    c.badges[id]._autoChecked = false;
+    const card = document.getElementById('badge-'+id);
+    if (card) {
+      card.querySelector('.badge-check').classList.remove('done');
+      card.classList.remove('checked');
+      updateSaveBar(c);
+      updateHomeStats();
+    }
+  }
+  // Track if this check came from auto (note) so manual checks aren't undone on clear
+  if (val.trim().length > 0) c.badges[id]._autoChecked = true;
   save();
 }
 
@@ -932,6 +1302,7 @@ function clearAll() {
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
+  if (id === 'screen-guide') renderGuide();
 }
 
 function goHome() {
