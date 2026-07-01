@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Censo CC">
+<meta name="theme-color" content="#13193A">
+<title>Censo Combo Conecte</title>
+<style>
+  :root {
+    --dark:   #13193A;
+    --teal:   #0D9E8E;
+    --green:  #00B569;
+    --gold:   #F5A623;
+    --white:  #FFFFFF;
+    --light:  #F4F6F9;
+    --muted:  #8A94A6;
+    --text:   #1E2D3D;
+    --border: #DDE4EE;
+    --seg-a:  #E84040;
+    --seg-b:  #FF7A45;
+    --seg-c:  #00C48C;
+    --seg-d:  #FAAD14;
+    --amber:  #FFF3CD;
+    --amber-t:#7D4E00;
+    --radius: 12px;
+    --safe-top: env(safe-area-inset-top, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--light); color: var(--text); overflow: hidden; }
+
+  /* ── SCREENS ── */
+  .screen { display: none; flex-direction: column; height: 100%; }
+  .screen.active { display: flex; }
+
+  /* ── HEADER ── */
+  .hdr {
+    background: var(--dark);
+    padding: calc(var(--safe-top) + 14px) 16px 14px;
+    display: flex; align-items: center; gap: 12px;
+    flex-shrink: 0;
+  }
+  .hdr-back { background: none; border: none; color: var(--teal); font-size: 22px; cursor: pointer; padding: 2px 6px; line-height: 1; }
+  .hdr-title { color: var(--white); font-size: 16px; font-weight: 700; flex: 1; }
+  .hdr-sub { color: #AAD4EE; font-size: 11px; font-weight: 400; }
+  .hdr-action { background: var(--teal); color: var(--white); border: none; border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+
+  /* ── HOME SCREEN ── */
+  #screen-home .body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .home-hero { background: var(--dark); border-radius: var(--radius); padding: 20px; }
+  .home-hero h1 { color: var(--white); font-size: 20px; font-weight: 800; letter-spacing: 0.5px; }
+  .home-hero p { color: #AAD4EE; font-size: 12px; margin-top: 4px; }
+  .home-stats { display: flex; gap: 8px; margin-top: 14px; }
+  .stat-pill { flex: 1; background: rgba(255,255,255,0.08); border-radius: 8px; padding: 10px 8px; text-align: center; }
+  .stat-pill .n { color: var(--white); font-size: 22px; font-weight: 800; }
+  .stat-pill .l { color: #AAD4EE; font-size: 10px; }
+
+  .section-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; padding: 4px 0 2px; }
+
+  .client-card {
+    background: var(--white); border-radius: var(--radius); padding: 14px 16px;
+    border: 1.5px solid var(--border); cursor: pointer;
+    display: flex; align-items: center; gap: 12px;
+    transition: border-color 0.15s;
+  }
+  .client-card:active { border-color: var(--teal); background: #F0FAF9; }
+  .client-seg { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: var(--white); flex-shrink: 0; }
+  .client-info { flex: 1; min-width: 0; }
+  .client-name { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .client-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .client-progress { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .progress-ring { width: 38px; height: 38px; }
+  .progress-count { font-size: 11px; font-weight: 700; color: var(--teal); }
+  .chevron { color: var(--muted); font-size: 16px; }
+
+  .btn-add {
+    background: var(--teal); color: var(--white); border: none; border-radius: var(--radius);
+    padding: 15px; font-size: 15px; font-weight: 700; cursor: pointer; width: 100%;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 4px 16px rgba(13,158,142,0.3);
+  }
+
+  /* ── NEW CLIENT MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    z-index: 100; align-items: flex-end; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-sheet {
+    background: var(--white); border-radius: 20px 20px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+    width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 4px; }
+  .modal-title { font-size: 17px; font-weight: 700; color: var(--text); }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-input {
+    border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    font-size: 15px; color: var(--text); background: var(--white); outline: none;
+    -webkit-appearance: none;
+  }
+  .form-input:focus { border-color: var(--teal); }
+  .seg-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .seg-btn {
+    border: 2px solid var(--border); border-radius: 10px; padding: 10px 4px;
+    background: var(--white); cursor: pointer; text-align: center; transition: all 0.15s;
+  }
+  .seg-btn .seg-letter { font-size: 18px; font-weight: 800; }
+  .seg-btn .seg-desc { font-size: 9px; color: var(--muted); margin-top: 2px; line-height: 1.2; }
+  .seg-btn.selected { border-width: 2px; background: #F8FFFE; }
+  .seg-btn[data-seg="A"] .seg-letter { color: var(--seg-a); }
+  .seg-btn[data-seg="B"] .seg-letter { color: var(--seg-b); }
+  .seg-btn[data-seg="C"] .seg-letter { color: var(--seg-c); }
+  .seg-btn[data-seg="D"] .seg-letter { color: var(--seg-d); }
+  .seg-btn[data-seg="A"].selected { border-color: var(--seg-a); }
+  .seg-btn[data-seg="B"].selected { border-color: var(--seg-b); }
+  .seg-btn[data-seg="C"].selected { border-color: var(--seg-c); }
+  .seg-btn[data-seg="D"].selected { border-color: var(--seg-d); }
+  .btn-primary {
+    background: var(--teal); color: var(--white); border: none; border-radius: 12px;
+    padding: 15px; font-size: 15px; font-weight: 700; cursor: pointer; width: 100%;
+  }
+  .btn-secondary {
+    background: var(--light); color: var(--muted); border: none; border-radius: 12px;
+    padding: 15px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%;
+  }
+
+  /* ── VISIT SCREEN ── */
+  #screen-visit { background: var(--light); }
+  #screen-visit .hdr { background: var(--dark); }
+  .visit-progress-bar { height: 4px; background: rgba(255,255,255,0.15); flex-shrink: 0; }
+  .visit-progress-fill { height: 100%; background: var(--teal); transition: width 0.3s; }
+
+  .badges-scroll { flex: 1; overflow-y: auto; padding: 12px 12px calc(80px + env(safe-area-inset-bottom, 0px)); }
+
+  .group-label {
+    font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.8px; padding: 14px 4px 6px;
+  }
+
+  .badge-card {
+    background: var(--white); border-radius: 12px; margin-bottom: 8px;
+    border: 1.5px solid var(--border); overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .badge-card.checked { border-color: var(--teal); }
+  .badge-card.critical { border-color: var(--amber-t); }
+  .badge-card.critical.checked { border-color: var(--teal); }
+
+  .badge-main {
+    display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer;
+  }
+  .badge-accent { width: 3px; height: 100%; border-radius: 2px; align-self: stretch; flex-shrink: 0; }
+  .badge-num {
+    width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 11px; font-weight: 800; color: var(--white); flex-shrink: 0;
+  }
+  .badge-body { flex: 1; min-width: 0; }
+  .badge-title { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.3; }
+  .badge-sub { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+  .badge-tags { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
+  .tag { font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px; color: var(--white); }
+  .tag-crit { background: var(--amber-t); color: var(--amber); }
+  .badge-check {
+    width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border);
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; cursor: pointer;
+  }
+  .badge-check.done { background: var(--teal); border-color: var(--teal); }
+  .badge-check.done::after { content: '✓'; color: var(--white); font-size: 14px; font-weight: 700; }
+
+  .badge-note-area { padding: 0 14px 12px; display: none; }
+  .badge-card.note-open .badge-note-area { display: block; }
+  .note-input {
+    width: 100%; border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; font-size: 13px; color: var(--text); background: var(--light);
+    resize: none; outline: none; font-family: inherit; min-height: 64px;
+  }
+  .note-input:focus { border-color: var(--teal); background: var(--white); }
+
+  /* ── FLOATING SAVE BAR ── */
+  .save-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--dark); padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    display: flex; gap: 10px; align-items: center;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
+  }
+  .save-summary { flex: 1; }
+  .save-summary .s-done { color: var(--teal); font-size: 15px; font-weight: 700; }
+  .save-summary .s-total { color: var(--muted); font-size: 12px; }
+  .btn-save {
+    background: var(--gold); color: var(--dark); border: none; border-radius: 10px;
+    padding: 12px 20px; font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .btn-save:active { opacity: 0.85; }
+
+  /* ── EXPORT SCREEN ── */
+  #screen-export .body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .export-card { background: var(--white); border-radius: var(--radius); padding: 16px; border: 1px solid var(--border); }
+  .export-card h3 { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .export-badge { font-size: 10px; background: var(--light); color: var(--muted); padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+  .export-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--light); font-size: 12px; }
+  .export-item:last-child { border-bottom: none; }
+  .export-item .ei-label { color: var(--muted); flex: 1; }
+  .export-item .ei-val { color: var(--text); font-weight: 600; text-align: right; max-width: 60%; }
+  .export-item .ei-note { color: var(--text); font-size: 11px; font-style: italic; text-align: right; }
+  .export-item .ei-check { color: var(--teal); font-size: 15px; }
+  .export-item .ei-uncheck { color: var(--border); font-size: 15px; }
+  .btn-copy { background: var(--teal); color: var(--white); border: none; border-radius: 12px; padding: 15px; font-size: 15px; font-weight: 700; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-danger { background: #FFF0F0; color: var(--seg-a); border: 1.5px solid #FFD0D0; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; top: calc(var(--safe-top) + 70px); left: 50%; transform: translateX(-50%);
+    background: var(--dark); color: var(--white); padding: 10px 20px; border-radius: 20px;
+    font-size: 13px; font-weight: 600; pointer-events: none;
+    opacity: 0; transition: opacity 0.2s; z-index: 999; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 0; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ HOME ══════════════════ -->
+<div id="screen-home" class="screen active">
+  <div class="hdr">
+    <div>
+      <div class="hdr-title">Censo Combo Conecte</div>
+      <div class="hdr-sub">Briefing de campo · Birigui Jul 2026</div>
+    </div>
+    <button class="hdr-action" onclick="openExport()">Ver dados</button>
+  </div>
+  <div class="body">
+    <div class="home-hero">
+      <h1>CENSO CC</h1>
+      <p>30 informações por cliente — toque para iniciar visita</p>
+      <div class="home-stats">
+        <div class="stat-pill"><div class="n" id="stat-clients">0</div><div class="l">clientes</div></div>
+        <div class="stat-pill"><div class="n" id="stat-done">0</div><div class="l">badges ok</div></div>
+        <div class="stat-pill"><div class="n" id="stat-pct">0%</div><div class="l">completo</div></div>
+      </div>
+    </div>
+
+    <div class="section-label">Visitas</div>
+    <div id="client-list"></div>
+    <button class="btn-add" onclick="openNewClient()">＋ Nova visita</button>
+  </div>
+</div>
+
+<!-- ══════════════════ VISIT ══════════════════ -->
+<div id="screen-visit" class="screen">
+  <div class="hdr">
+    <button class="hdr-back" onclick="goHome()">‹</button>
+    <div style="flex:1">
+      <div class="hdr-title" id="visit-name">Cliente</div>
+      <div class="hdr-sub" id="visit-meta">Seg — Cidade</div>
+    </div>
+  </div>
+  <div class="visit-progress-bar"><div class="visit-progress-fill" id="progress-fill"></div></div>
+  <div class="badges-scroll" id="badges-scroll"></div>
+  <div class="save-bar">
+    <div class="save-summary">
+      <div class="s-done"><span id="save-done">0</span>/30 confirmados</div>
+      <div class="s-total">Toque no ✓ para marcar cada info</div>
+    </div>
+    <button class="btn-save" onclick="saveAndBack()">Salvar</button>
+  </div>
+</div>
+
+<!-- ══════════════════ EXPORT ══════════════════ -->
+<div id="screen-export" class="screen">
+  <div class="hdr">
+    <button class="hdr-back" onclick="goHome()">‹</button>
+    <div class="hdr-title">Dados coletados</div>
+    <button class="btn-copy" style="padding:7px 14px;font-size:13px;border-radius:8px" onclick="copyAll()">Copiar</button>
+  </div>
+  <div class="body" id="export-body"></div>
+</div>
+
+<!-- ══════════════════ NEW CLIENT MODAL ══════════════════ -->
+<div class="modal-overlay" id="modal-new" onclick="closeModal(event)">
+  <div class="modal-sheet" onclick="e=>e.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nova visita</div>
+    <div class="form-group">
+      <label class="form-label">ID do cliente</label>
+      <input class="form-input" id="inp-id" type="text" placeholder="Ex: FIN-00123" autocomplete="off" style="font-family:monospace;letter-spacing:0.5px">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Quem nos recebeu</label>
+      <input class="form-input" id="inp-name" type="text" placeholder="Ex: João Silva" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Cidade</label>
+      <input class="form-input" id="inp-city" type="text" placeholder="Ex: Birigui" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Integrador</label>
+      <input class="form-input" id="inp-integrador" type="text" placeholder="Ex: Snapsol" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Segmento</label>
+      <div class="seg-picker">
+        <div class="seg-btn" data-seg="A" onclick="selectSeg('A')">
+          <div class="seg-letter">A</div>
+          <div class="seg-desc">Inad.<br>Online</div>
+        </div>
+        <div class="seg-btn" data-seg="B" onclick="selectSeg('B')">
+          <div class="seg-letter">B</div>
+          <div class="seg-desc">Inad.<br>Offline</div>
+        </div>
+        <div class="seg-btn" data-seg="C" onclick="selectSeg('C')">
+          <div class="seg-letter">C</div>
+          <div class="seg-desc">Adim.<br>Online</div>
+        </div>
+        <div class="seg-btn" data-seg="D" onclick="selectSeg('D')">
+          <div class="seg-letter">D</div>
+          <div class="seg-desc">Adim.<br>Offline</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="createClient()">Iniciar visita</button>
+    <button class="btn-secondary" onclick="document.getElementById('modal-new').classList.remove('open')">Cancelar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// DATA — 30 badges
+// ══════════════════════════════════════════════════════════════
+const SEG_COLORS = { A:'#E84040', B:'#FF7A45', C:'#00C48C', D:'#FAAD14', TODOS:'#0D9E8E' };
+
+const BADGES = [
+  // ROW 1 — SISTEMA FÍSICO
+  { id:1,  group:'Sistema Físico',         seg:'TODOS', crit:false, title:'Sistema gerando energia agora?',              sub:'Checar display fisicamente. Bate com a plataforma?' },
+  { id:2,  group:'Sistema Físico',         seg:'TODOS', crit:false, title:'Wi-Fi do inversor conectado?',                sub:'Rede certa, senha atual? Roteador trocado recentemente?' },
+  { id:3,  group:'Sistema Físico',         seg:'TODOS', crit:false, title:'Medidor bidirecional foi trocado?',           sub:'Quem fez? Integrador acompanhou a troca?' },
+  { id:4,  group:'Sistema Físico',         seg:'TODOS', crit:false, title:'Serial number confere com o sistema?',        sub:'Validar fisicamente. Divergência = dado crítico para Eng.' },
+  { id:5,  group:'Sistema Físico',         seg:'TODOS', crit:false, title:'Firmware do inversor está atualizado?',       sub:'Versão atual? Integrador fez atualização remota?' },
+  { id:6,  group:'Sistema Físico',         seg:'TODOS', crit:false, title:'Há evidência de alteração manual no inversor?', sub:'Cabo novo, reset, acessório adicionado pelo cliente?' },
+  // ROW 2 — INSTALAÇÃO & ONBOARDING
+  { id:7,  group:'Instalação & Onboarding',seg:'TODOS', crit:false, title:'Integrador fez visita após instalação?',      sub:'Manutenção, configuração ou suporte remoto?' },
+  { id:8,  group:'Instalação & Onboarding',seg:'TODOS', crit:false, title:'Integrador configurou o Wi-Fi na instalação?',sub:'Onboarding correto? Cliente saiu sabendo usar?' },
+  { id:9,  group:'Instalação & Onboarding',seg:'TODOS', crit:false, title:'Cliente tem acesso ao app de monitoramento?', sub:'Usa? Entende os dados? Recebe alertas?' },
+  { id:10, group:'Instalação & Onboarding',seg:'TODOS', crit:false, title:'Cliente recebe fatura com créditos de geração?',sub:'Compensação aparece na conta de luz?' },
+  { id:11, group:'Instalação & Onboarding',seg:'TODOS', crit:false, title:'Cliente viu economia real na conta de luz?',  sub:'Baseline de valor percebido. Entregou o prometido?' },
+  { id:12, group:'Instalação & Onboarding',seg:'TODOS', crit:false, title:'Quantos meses desde a instalação?',           sub:'Delta para checar maturidade do sistema.' },
+  // ROW 3 — CONSCIÊNCIA CONTRATUAL
+  { id:13, group:'Consciência Contratual', seg:'TODOS', crit:false, title:'Sabia do desligamento remoto por inadimplência?', sub:'Consciência contratual — a maioria não sabe.' },
+  { id:14, group:'Consciência Contratual', seg:'TODOS', crit:false, title:'Sabia que offline +15d desliga mesmo em dia?', sub:'Risco Seg D: cliente paga mas pode perder o sistema.' },
+  { id:15, group:'Consciência Contratual', seg:'TODOS', crit:false, title:'Entende a diferença entre online e offline?',  sub:'Sabe o que significa o inversor estar conectado?' },
+  { id:16, group:'Consciência Contratual', seg:'AB',    crit:false, title:'Inadimplência é causal ou correlata?',         sub:'Causal: sistema falhou. Correlata: problema externo.' },
+  { id:17, group:'Consciência Contratual', seg:'AB',    crit:false, title:'Cliente sabe que está inadimplente?',          sub:'Nível de consciência da dívida e da situação.' },
+  { id:18, group:'Consciência Contratual', seg:'AB',    crit:false, title:'Recebeu aviso antes do desligamento?',         sub:'SMS, email, ligação? Quantos dias de antecedência?' },
+  // ROW 4 — PÓS-DESLIGAMENTO & BYPASS
+  { id:19, group:'Pós-Desligamento & Bypass', seg:'A', crit:true,  title:'Após comando de deslig., sistema voltou a gerar?', sub:'Bypass via firmware. Integrador atualizou? Quando?' },
+  { id:20, group:'Pós-Desligamento & Bypass', seg:'A', crit:true,  title:'Teste em tempo real: enviar comando e observar.', sub:'Anderson dispara desligamento. Inversor reage?' },
+  { id:21, group:'Pós-Desligamento & Bypass', seg:'BD', crit:false, title:'Sabia que o sistema estava desligado?',        sub:'Descobriu sozinho, pelo integrador ou não sabia?' },
+  { id:22, group:'Pós-Desligamento & Bypass', seg:'B',  crit:false, title:'Tentou religar? O que aconteceu?',            sub:'Entende o processo de religamento? Chamou integrador?' },
+  { id:23, group:'Pós-Desligamento & Bypass', seg:'B',  crit:false, title:'Integrador foi acionado após o desligamento?', sub:'Integrador tentou resolver? Cobrou por isso?' },
+  { id:24, group:'Pós-Desligamento & Bypass', seg:'D',  crit:true,  title:'Regularizou financeiro mas sistema continua off?', sub:'Pagou boleto mas sem Wi-Fi não religar automaticamente.' },
+  // ROW 5 — RESOLUÇÃO & SATISFAÇÃO
+  { id:25, group:'Resolução & Satisfação', seg:'D',    crit:false, title:'Qual a causa do offline? Consegue reconectar?', sub:'Testar in loco com Fábio. Documentar causa raiz.' },
+  { id:26, group:'Resolução & Satisfação', seg:'D',    crit:false, title:'Cliente tem condições de manter Wi-Fi estável?', sub:'Infraestrutura adequada? Só tem 5G?' },
+  { id:27, group:'Resolução & Satisfação', seg:'C',    crit:false, title:'Economia dentro do prometido pelo integrador?', sub:'Expectativa vs realidade. Baseline do seg. saudável.' },
+  { id:28, group:'Resolução & Satisfação', seg:'C',    crit:false, title:'Cliente já indicou o sistema para alguém?',    sub:'Comportamento de promotor. Viral loop?' },
+  { id:29, group:'Resolução & Satisfação', seg:'TODOS', crit:false, title:'Recomendaria o Combo Conecte?',               sub:'NPS qualitativo. Insumo para produto e integrador.' },
+  { id:30, group:'Resolução & Satisfação', seg:'TODOS', crit:false, title:'O que mudaria na experiência do início ao fim?', sub:'Abertura final. Captura o que não foi perguntado.' },
+];
+
+// ══════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════
+const KEY = 'censo_cc_v1';
+let state = { clients: [] };
+let currentClientId = null;
+
+function load() {
+  try { state = JSON.parse(localStorage.getItem(KEY)) || { clients: [] }; }
+  catch(e) { state = { clients: [] }; }
+}
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+function getClient(id) { return state.clients.find(c => c.id === id); }
+
+// ══════════════════════════════════════════════════════════════
+// HOME
+// ══════════════════════════════════════════════════════════════
+function renderHome() {
+  const list = document.getElementById('client-list');
+  const clients = state.clients;
+
+  // Stats
+  const totalBadges = clients.reduce((s,c) => s + Object.keys(c.badges).length, 0);
+  const maxBadges = clients.length * 30;
+  document.getElementById('stat-clients').textContent = clients.length;
+  document.getElementById('stat-done').textContent = totalBadges;
+  document.getElementById('stat-pct').textContent = maxBadges > 0 ? Math.round(totalBadges/maxBadges*100)+'%' : '0%';
+
+  if (clients.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:32px 16px;color:var(--muted);font-size:14px;">
+      Nenhuma visita ainda.<br>Toque em <strong>+ Nova visita</strong> para começar.
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = clients.map(c => {
+    const done = Object.keys(c.badges).length;
+    const pct = done / 30;
+    const r = 17; const circ = 2 * Math.PI * r;
+    const dash = pct * circ;
+    const segColor = SEG_COLORS[c.seg] || '#999';
+    return `
+    <div class="client-card" onclick="openClient('${c.id}')">
+      <div class="client-seg" style="background:${segColor}">${c.seg}</div>
+      <div class="client-info">
+        <div class="client-name">${c.name}</div>
+        <div class="client-meta">${c.clientId ? c.clientId + ' · ' : ''}${c.city}${c.integrador ? ' · ' + c.integrador : ''}</div>
+      </div>
+      <div class="client-progress">
+        <svg class="progress-ring" viewBox="0 0 40 40">
+          <circle cx="20" cy="20" r="${r}" fill="none" stroke="#EDF2F8" stroke-width="3"/>
+          <circle cx="20" cy="20" r="${r}" fill="none" stroke="#0D9E8E" stroke-width="3"
+            stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}"
+            stroke-linecap="round" transform="rotate(-90 20 20)"/>
+          <text x="20" y="24" text-anchor="middle" font-size="9" font-weight="700" fill="#0D9E8E">${done}</text>
+        </svg>
+      </div>
+      <span class="chevron">›</span>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+// NEW CLIENT
+// ══════════════════════════════════════════════════════════════
+let selectedSeg = null;
+
+function openNewClient() {
+  selectedSeg = null;
+  document.getElementById('inp-id').value = '';
+  document.getElementById('inp-name').value = '';
+  document.getElementById('inp-city').value = '';
+  document.getElementById('inp-integrador').value = '';
+  document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('modal-new').classList.add('open');
+  setTimeout(() => document.getElementById('inp-name').focus(), 200);
+}
+
+function selectSeg(s) {
+  selectedSeg = s;
+  document.querySelectorAll('.seg-btn').forEach(b => {
+    b.classList.toggle('selected', b.dataset.seg === s);
+  });
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal-new'))
+    document.getElementById('modal-new').classList.remove('open');
+}
+
+function createClient() {
+  const name = document.getElementById('inp-name').value.trim();
+  const clientId = document.getElementById('inp-id').value.trim();
+  const city = document.getElementById('inp-city').value.trim();
+  const integrador = document.getElementById('inp-integrador').value.trim();
+  if (!name) { showToast('Digite quem nos recebeu'); return; }
+  if (!selectedSeg) { showToast('Selecione o segmento'); return; }
+
+  const client = {
+    id: Date.now().toString(),
+    clientId, name, city, integrador, seg: selectedSeg,
+    badges: {},   // { badgeId: { checked, note } }
+    createdAt: new Date().toISOString(),
+  };
+  state.clients.unshift(client);
+  save();
+  document.getElementById('modal-new').classList.remove('open');
+  renderHome();
+  openClient(client.id);
+}
+
+// ══════════════════════════════════════════════════════════════
+// VISIT SCREEN
+// ══════════════════════════════════════════════════════════════
+function openClient(id) {
+  currentClientId = id;
+  const c = getClient(id);
+  document.getElementById('visit-name').textContent = c.name;
+  document.getElementById('visit-meta').textContent = `Seg ${c.seg}${c.clientId ? ' · ' + c.clientId : ''}${c.city ? ' · ' + c.city : ''}`;
+  renderBadges(c);
+  showScreen('screen-visit');
+}
+
+function renderBadges(client) {
+  const scroll = document.getElementById('badges-scroll');
+  const segColor = SEG_COLORS[client.seg] || '#999';
+
+  // Filter: show badge if seg matches client
+  const visible = BADGES.filter(b => {
+    if (b.seg === 'TODOS') return true;
+    return b.seg.includes(client.seg);
+  });
+
+  // Group
+  let html = '';
+  let lastGroup = null;
+  visible.forEach(b => {
+    if (b.group !== lastGroup) {
+      html += `<div class="group-label">${b.group}</div>`;
+      lastGroup = b.group;
+    }
+    const bd = client.badges[b.id] || {};
+    const checked = bd.checked || false;
+    const note = bd.note || '';
+    const bColor = b.seg === 'TODOS' ? '#0D9E8E' : SEG_COLORS[b.seg[0]] || '#999';
+    const noteOpen = note.length > 0 ? 'note-open' : '';
+    html += `
+    <div class="badge-card ${checked ? 'checked' : ''} ${b.crit ? 'critical' : ''} ${noteOpen}" id="badge-${b.id}">
+      <div class="badge-main" onclick="toggleNote(${b.id})">
+        <div class="badge-num" style="background:${bColor}">${String(b.id).padStart(2,'0')}</div>
+        <div class="badge-body">
+          <div class="badge-title">${b.title}</div>
+          <div class="badge-sub">${b.sub}</div>
+          <div class="badge-tags">
+            ${b.seg !== 'TODOS' ? `<span class="tag" style="background:${bColor}">${b.seg.split('').join(' / ')}</span>` : ''}
+            ${b.crit ? `<span class="tag tag-crit">★ crítico</span>` : ''}
+          </div>
+        </div>
+        <div class="badge-check ${checked ? 'done' : ''}" onclick="toggleCheck(event,${b.id})"></div>
+      </div>
+      <div class="badge-note-area">
+        <textarea class="note-input" placeholder="Nota rápida..." rows="2"
+          oninput="saveNote(${b.id},this.value)"
+          onfocus="this.rows=3"
+          onblur="this.rows=2"
+        >${note}</textarea>
+      </div>
+    </div>`;
+  });
+
+  scroll.innerHTML = html;
+  updateSaveBar(client);
+}
+
+function toggleCheck(e, id) {
+  e.stopPropagation();
+  const c = getClient(currentClientId);
+  if (!c.badges[id]) c.badges[id] = {};
+  c.badges[id].checked = !c.badges[id].checked;
+  save();
+  // Update DOM
+  const card = document.getElementById('badge-'+id);
+  const check = card.querySelector('.badge-check');
+  check.classList.toggle('done', c.badges[id].checked);
+  card.classList.toggle('checked', c.badges[id].checked);
+  updateSaveBar(c);
+  updateHomeStats();
+}
+
+function toggleNote(id) {
+  const card = document.getElementById('badge-'+id);
+  card.classList.toggle('note-open');
+  if (card.classList.contains('note-open')) {
+    const ta = card.querySelector('textarea');
+    setTimeout(() => ta.focus(), 50);
+  }
+}
+
+function saveNote(id, val) {
+  const c = getClient(currentClientId);
+  if (!c.badges[id]) c.badges[id] = {};
+  c.badges[id].note = val;
+  save();
+}
+
+function updateSaveBar(client) {
+  const done = Object.values(client.badges).filter(b => b.checked).length;
+  document.getElementById('save-done').textContent = done;
+  document.getElementById('progress-fill').style.width = (done/30*100)+'%';
+}
+
+function updateHomeStats() {
+  const clients = state.clients;
+  const totalBadges = clients.reduce((s,c) => s + Object.values(c.badges).filter(b=>b.checked).length, 0);
+  const maxBadges = clients.length * 30;
+  document.getElementById('stat-done').textContent = totalBadges;
+  document.getElementById('stat-pct').textContent = maxBadges > 0 ? Math.round(totalBadges/maxBadges*100)+'%' : '0%';
+}
+
+function saveAndBack() {
+  save();
+  showToast('✓ Salvo!');
+  setTimeout(goHome, 600);
+}
+
+// ══════════════════════════════════════════════════════════════
+// EXPORT
+// ══════════════════════════════════════════════════════════════
+function openExport() {
+  const body = document.getElementById('export-body');
+  if (state.clients.length === 0) {
+    body.innerHTML = `<div style="text-align:center;padding:40px;color:var(--muted);font-size:14px;">
+      Nenhuma visita registrada ainda.
+    </div>`;
+    showScreen('screen-export'); return;
+  }
+
+  body.innerHTML =
+  // ── Download buttons at top ──
+  `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <button class="btn-copy" onclick="downloadCSV()" style="background:var(--green);font-size:14px;padding:14px 8px">
+      ⬇ CSV
+    </button>
+    <button class="btn-copy" onclick="downloadExcel()" style="font-size:14px;padding:14px 8px">
+      ⬇ Excel
+    </button>
+  </div>
+  <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:-4px">
+    CSV abre no Google Sheets · Excel abre direto no Office
+  </div>` +
+
+  state.clients.map(c => {
+    const segColor = SEG_COLORS[c.seg] || '#999';
+    const done = Object.values(c.badges).filter(b=>b.checked).length;
+    const rows = BADGES.filter(b => b.seg==='TODOS' || b.seg.includes(c.seg)).map(b => {
+      const bd = c.badges[b.id] || {};
+      return `<div class="export-item">
+        <span class="ei-label">${b.id}. ${b.title}</span>
+        <span class="${bd.checked ? 'ei-check' : 'ei-uncheck'}">${bd.checked ? '✓' : '○'}</span>
+      </div>
+      ${bd.note ? `<div class="export-item"><span class="ei-label" style="color:#999;font-size:10px;padding-left:12px">↳</span><span class="ei-note">${bd.note}</span></div>` : ''}`;
+    }).join('');
+    return `
+    <div class="export-card">
+      <h3>
+        <span style="background:${segColor};color:white;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800">${c.seg}</span>
+        ${c.name}
+        <span class="export-badge">${done}/30</span>
+      </h3>
+      <div class="export-item"><span class="ei-label">ID cliente</span><span class="ei-val">${c.clientId||'—'}</span></div>
+      <div class="export-item"><span class="ei-label">Recebidos por</span><span class="ei-val">${c.name}</span></div>
+      <div class="export-item"><span class="ei-label">Integrador</span><span class="ei-val">${c.integrador||'—'}</span></div>
+      <div class="export-item"><span class="ei-label">Visitado em</span><span class="ei-val">${new Date(c.createdAt).toLocaleDateString('pt-BR')}</span></div>
+      ${rows}
+    </div>`;
+  }).join('') +
+  `<button class="btn-copy" onclick="copyAll()" style="background:var(--muted)">📋 Copiar para WhatsApp</button>
+   <button class="btn-danger" onclick="clearAll()">Apagar todos os dados</button>`;
+
+  showScreen('screen-export');
+}
+
+// ── CSV ──────────────────────────────────────────────────────────────────
+// Structure: one row per (client × badge) — wide format, easy to pivot
+function buildCSVRows() {
+  const rows = [];
+  // Header
+  rows.push([
+    'ID Cliente','Quem nos recebeu','Segmento','Cidade','Integrador','Data visita',
+    'Badge #','Grupo','Título','Aplicável ao seg?','Confirmado','Nota'
+  ]);
+  state.clients.forEach(c => {
+    const date = new Date(c.createdAt).toLocaleDateString('pt-BR');
+    BADGES.forEach(b => {
+      const applicable = (b.seg === 'TODOS' || b.seg.includes(c.seg)) ? 'Sim' : 'Não';
+      const bd = c.badges[b.id] || {};
+      rows.push([
+        c.clientId||'', c.name, c.seg, c.city||'', c.integrador||'', date,
+        b.id, b.group, b.title, applicable,
+        bd.checked ? 'Sim' : 'Não',
+        bd.note || ''
+      ]);
+    });
+  });
+  return rows;
+}
+
+function rowsToCSV(rows) {
+  return rows.map(row =>
+    row.map(cell => {
+      const s = String(cell).replace(/"/g, '""');
+      return /[,"\n\r]/.test(s) ? `"${s}"` : s;
+    }).join(',')
+  ).join('\r\n');
+}
+
+function downloadCSV() {
+  if (state.clients.length === 0) { showToast('Nenhum dado para exportar'); return; }
+  const csv = '\uFEFF' + rowsToCSV(buildCSVRows()); // BOM for Excel UTF-8
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  triggerDownload(blob, `censo_cc_${dateStr()}.csv`);
+  showToast('✓ CSV baixado!');
+}
+
+// ── EXCEL (.xlsx via SpreadsheetML) ─────────────────────────────────────
+function downloadExcel() {
+  if (state.clients.length === 0) { showToast('Nenhum dado para exportar'); return; }
+
+  const rows = buildCSVRows();
+
+  // Build SpreadsheetML XML — no library needed, native Office XML
+  const xmlRows = rows.map((row, ri) => {
+    const cells = row.map((cell, ci) => {
+      const col = colLetter(ci);
+      const addr = `${col}${ri+1}`;
+      const isHeader = ri === 0;
+      const val = String(cell).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      const style = isHeader ? ' s="1"' : '';
+      return `<c r="${addr}" t="inlineStr"${style}><is><t>${val}</t></is></c>`;
+    }).join('');
+    return `<row r="${ri+1}">${cells}</row>`;
+  }).join('');
+
+  const xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+          xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets><sheet name="Censo CC" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`;
+
+  const sheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData>${xmlRows}</sheetData>
+  <autoFilter ref="A1:K1"/>
+</worksheet>`;
+
+  const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts><font><sz val="11"/><name val="Calibri"/></font>
+         <font><sz val="11"/><b/><name val="Calibri"/></font></fonts>
+  <fills><fill><patternFill patternType="none"/></fill>
+         <fill><patternFill patternType="gray125"/></fill>
+         <fill><patternFill patternType="solid"><fgColor rgb="FF13193A"/></patternFill></fill></fills>
+  <borders><border><left/><right/><top/><bottom/><diagonal/></border></borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0"><alignment horizontal="center"/></xf>
+  </cellXfs>
+</styleSheet>`;
+
+  const relsWorkbook = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet"
+    Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles"
+    Target="styles.xml"/>
+</Relationships>`;
+
+  const relsRoot = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument"
+    Target="xl/workbook.xml"/>
+</Relationships>`;
+
+  const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`;
+
+  // Build ZIP in-memory using a minimal ZIP writer (no library)
+  const files = {
+    '[Content_Types].xml': contentTypes,
+    '_rels/.rels': relsRoot,
+    'xl/workbook.xml': xml,
+    'xl/_rels/workbook.xml.rels': relsWorkbook,
+    'xl/worksheets/sheet1.xml': sheetXml,
+    'xl/styles.xml': stylesXml,
+  };
+
+  const zipBytes = buildZip(files);
+  const blob = new Blob([zipBytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  triggerDownload(blob, `censo_cc_${dateStr()}.xlsx`);
+  showToast('✓ Excel baixado!');
+}
+
+// ── Minimal ZIP builder (no external lib) ────────────────────────────────
+function buildZip(files) {
+  const enc = new TextEncoder();
+  const centralDir = [];
+  const parts = [];
+  let offset = 0;
+
+  function crc32(data) {
+    const table = crc32.t || (crc32.t = (() => {
+      const t = new Uint32Array(256);
+      for (let i=0;i<256;i++){let c=i;for(let j=0;j<8;j++)c=c&1?(0xEDB88320^(c>>>1)):(c>>>1);t[i]=c;}
+      return t;
+    })());
+    let c = 0xFFFFFFFF;
+    for (let i=0;i<data.length;i++) c = table[(c^data[i])&0xFF]^(c>>>8);
+    return (c^0xFFFFFFFF)>>>0;
+  }
+
+  function u32(n){ const b=new Uint8Array(4); new DataView(b.buffer).setUint32(0,n,true); return b; }
+  function u16(n){ const b=new Uint8Array(2); new DataView(b.buffer).setUint16(0,n,true); return b; }
+
+  for (const [name, content] of Object.entries(files)) {
+    const nameBytes = enc.encode(name);
+    const dataBytes = enc.encode(content);
+    const crc = crc32(dataBytes);
+    const size = dataBytes.length;
+
+    // Local file header
+    const lfh = new Uint8Array([
+      0x50,0x4B,0x03,0x04, // signature
+      ...u16(20),          // version needed
+      ...u16(0),           // flags
+      ...u16(0),           // compression (stored)
+      ...u16(0),           // mod time
+      ...u16(0),           // mod date
+      ...u32(crc),
+      ...u32(size),        // compressed size
+      ...u32(size),        // uncompressed size
+      ...u16(nameBytes.length),
+      ...u16(0),           // extra field length
+    ]);
+
+    centralDir.push({ nameBytes, crc, size, offset });
+    parts.push(lfh, nameBytes, dataBytes);
+    offset += lfh.length + nameBytes.length + size;
+  }
+
+  // Central directory
+  const cdParts = [];
+  let cdSize = 0;
+  for (const {nameBytes, crc, size, offset: fileOffset} of centralDir) {
+    const cde = new Uint8Array([
+      0x50,0x4B,0x01,0x02, // signature
+      ...u16(20),           // version made
+      ...u16(20),           // version needed
+      ...u16(0),            // flags
+      ...u16(0),            // compression
+      ...u16(0),            // mod time
+      ...u16(0),            // mod date
+      ...u32(crc),
+      ...u32(size),
+      ...u32(size),
+      ...u16(nameBytes.length),
+      ...u16(0), ...u16(0), // extra, comment
+      ...u16(0),            // disk start
+      ...u16(0),            // int attr
+      ...u32(0),            // ext attr
+      ...u32(fileOffset),
+    ]);
+    cdParts.push(cde, nameBytes);
+    cdSize += cde.length + nameBytes.length;
+  }
+
+  // End of central directory
+  const eocd = new Uint8Array([
+    0x50,0x4B,0x05,0x06,
+    ...u16(0), ...u16(0),
+    ...u16(centralDir.length),
+    ...u16(centralDir.length),
+    ...u32(cdSize),
+    ...u32(offset),
+    ...u16(0),
+  ]);
+
+  // Concatenate all
+  const allParts = [...parts, ...cdParts, eocd];
+  const total = allParts.reduce((s,p) => s+p.length, 0);
+  const result = new Uint8Array(total);
+  let pos = 0;
+  for (const p of allParts) { result.set(p, pos); pos += p.length; }
+  return result;
+}
+
+function colLetter(n) {
+  let s = '';
+  n++;
+  while (n > 0) { n--; s = String.fromCharCode(65 + n%26) + s; n = Math.floor(n/26); }
+  return s;
+}
+
+function dateStr() {
+  const d = new Date();
+  return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function copyAll() {
+  const lines = ['CENSO COMBO CONECTE — Dados coletados', ''];
+  state.clients.forEach(c => {
+    const done = Object.values(c.badges).filter(b=>b.checked).length;
+    lines.push(`=== ${c.name} (Seg ${c.seg}) · ${c.city} · ${c.integrador||'—'} ===`);
+    lines.push(`Confirmados: ${done}/30`);
+    BADGES.filter(b => b.seg==='TODOS'||b.seg.includes(c.seg)).forEach(b => {
+      const bd = c.badges[b.id]||{};
+      lines.push(`${bd.checked?'✓':'○'} ${b.id.toString().padStart(2,'0')} ${b.title}`);
+      if (bd.note) lines.push(`   → ${bd.note}`);
+    });
+    lines.push('');
+  });
+  navigator.clipboard?.writeText(lines.join('\n'))
+    .then(()=>showToast('✓ Copiado!'))
+    .catch(()=>showToast('Use compartilhar do navegador'));
+}
+
+function clearAll() {
+  if (!confirm('Apagar todos os dados coletados? Essa ação não pode ser desfeita.')) return;
+  state = { clients: [] };
+  save();
+  goHome();
+  showToast('Dados apagados');
+}
+
+// ══════════════════════════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goHome() {
+  save();
+  renderHome();
+  showScreen('screen-home');
+}
+
+// ══════════════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2000);
+}
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+load();
+renderHome();
+</script>
+</body>
+</html>
